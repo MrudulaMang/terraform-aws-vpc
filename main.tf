@@ -12,7 +12,6 @@ resource "aws_internet_gateway" "main" {
 }
 
 resource "aws_subnet" "public" {
-
   count = length(var.public_subnet_cidrs)
   vpc_id     = aws_vpc.main.id
   cidr_block = var.public_subnet_cidrs[count.index]
@@ -27,7 +26,6 @@ resource "aws_subnet" "public" {
 }
 
 resource "aws_subnet" "private" {
-
   count = length(var.private_subnet_cidrs)
   vpc_id     = aws_vpc.main.id
   cidr_block = var.private_subnet_cidrs[count.index]
@@ -153,3 +151,29 @@ VPC
 └── Database Subnets
     └── RDS
 */
+
+# instance_tenancy
+  #"default"
+  #"dedicated"
+  #"host"
+
+
+#tuple
+# ["web", 2, true]
+
+# map datatype like key value
+#instance_types = {
+# web = "t3.micro"
+#app = "t3.small"
+#db  = "t3.medium"
+#}
+# object is like map but values are of different datatypes
+#server = {
+# name = "web"
+# port = 8080
+# prod = true
+#}
+
+# enable_dns_hostnames = true?
+# AWS also creates:
+# ec2-54-210-10-20.compute-1.amazonaws.com

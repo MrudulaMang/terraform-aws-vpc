@@ -1,0 +1,106 @@
+                           ┌────────────────────────────┐
+                           │ aws_vpc.main               │
+                           │ Custom VPC                 │
+                           │ CIDR = var.vpc_cidr        │
+                           └─────────────┬──────────────┘
+                                         │
+                                         │ Requestor
+                                         │
+                        ┌────────────────▼───────────────┐
+                        │ aws_vpc_peering_connection     │
+                        │ default                        │
+                        │                                │
+                        │ auto_accept = true             │
+                        │ DNS Resolution Enabled         │
+                        └────────────────┬───────────────┘
+                                         │
+                                         │ Acceptor
+                                         │
+                    ┌────────────────────▼────────────────────┐
+                    │ data.aws_vpc.default                    │
+                    │ Default VPC                             │
+                    │ CIDR = default_vpc_cidr                 │
+                    └─────────────────────────────────────────┘
+
+
+
+ROUTE FLOW
+===========
+
+CUSTOM VPC ROUTE TABLES
+========================
+
+┌──────────────────────────────┐
+│ aws_route.public_peering     │
+├──────────────────────────────┤
+│ Route Table : Public RT      │
+│ Destination : Default VPC    │
+│ Target : Peering Connection  │
+└──────────────┬───────────────┘
+               │
+               ▼
+       Default VPC reachable
+
+
+┌──────────────────────────────┐
+│ aws_route.private_peering    │
+├──────────────────────────────┤
+│ Route Table : Private RT     │
+│ Destination : Default VPC    │
+│ Target : Peering Connection  │
+└──────────────┬───────────────┘
+               │
+               ▼
+       Default VPC reachable
+
+
+┌──────────────────────────────┐
+│ aws_route.database_peering   │
+├──────────────────────────────┤
+│ Route Table : Database RT    │
+│ Destination : Default VPC    │
+│ Target : Peering Connection  │
+└──────────────┬───────────────┘
+               │
+               ▼
+       Default VPC reachable
+
+
+
+DEFAULT VPC ROUTE TABLE
+========================
+
+┌──────────────────────────────┐
+│ aws_route.default_peering    │
+├──────────────────────────────┤
+│ Route Table : Default RT     │
+│ Destination : Custom VPC     │
+│ Target : Peering Connection  │
+└──────────────┬───────────────┘
+               │
+               ▼
+        Custom VPC reachable
+
+
+
+FULL CONNECTIVITY
+==================
+
+Public Subnet   ───────┐
+Private Subnet  ───────┼────► Peering Connection ◄──── Default VPC
+Database Subnet ───────┘
+
+
+KEY CONCEPT
+============
+
+Without routes:
+---------------
+Peering exists BUT traffic cannot flow.
+
+With routes on BOTH sides:
+--------------------------
+Traffic knows where to go.
+
+Peering connection alone != communication
+Routes complete the path.
